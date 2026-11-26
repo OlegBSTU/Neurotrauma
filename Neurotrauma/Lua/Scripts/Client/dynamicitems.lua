@@ -1,5 +1,3 @@
-local _Int32 = LuaUserData.RegisterType("System.Int32")
-
 -- Stack specific items together; if you want only the left leg to be cheaper than a right one go fuck yourself
 local ItemVariants = {
 	antibloodloss2 = "NT_ItemPrice_bloodpacks",
@@ -52,7 +50,7 @@ Hook.Patch("Barotrauma.Location+StoreInfo", "GetAdjustedItemBuyPrice", function(
 	-- Apply config-determined multiplier
 	local result = math.floor(base * mult + 0.5)
 
-	ptable.ReturnValue = LuaUserData.CreateUserDataFromDescriptor(result, _Int32)
+	ptable.ReturnValue = LuaUserData.CreateUserDataFromDescriptor(result, System.Int32)
 end, Hook.HookMethodType.After)
 
 -- FABRICATOR CHANGES

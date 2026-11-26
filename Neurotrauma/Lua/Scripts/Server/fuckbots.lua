@@ -7,8 +7,6 @@ LuaUserData.MakeMethodAccessible(Descriptors["Barotrauma.HumanAIController"], "S
 if NTConfig.Get("NT_disableBotAlgorithms", true) then
 	Hook.Patch("Barotrauma.AIObjectiveRescueAll", "IsValidTarget", {
 		"Barotrauma.Character",
-		"Barotrauma.Character",
-		"out System.Boolean",
 	}, function(instance, ptable)
 		-- TODO: some bot behavior
 		-- make it hostile act if:
@@ -20,7 +18,6 @@ if NTConfig.Get("NT_disableBotAlgorithms", true) then
 		-- ^ would possibly need items to have proper suitable treatments too, and yk bots dont spawn with enough meds...
 
 		ptable.PreventExecution = true
-		return false
 	end, Hook.HookMethodType.Before)
 end
 
