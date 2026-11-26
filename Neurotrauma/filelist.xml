@@ -122,5 +122,7 @@
   <Other     file="%ModDir%/Characters/Human/Ragdolls/HumanDefaultRagdoll.xml" />
 
   <Other file="%ModDir%/Credits.txt" />
-  
+
+  <!-- Dependencies -->
+  <Dependency identifier="luacsplugin" names="LuaCsPlugin" ids="2559634234" isoptional="false" />
 </contentpackage>
