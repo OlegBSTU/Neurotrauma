@@ -16,7 +16,7 @@ if (Game.IsMultiplayer and SERVER) or not Game.IsMultiplayer then
 	-- Version and expansion display
 	Timer.Wait(function()
 		Timer.Wait(function()
-			local runstring = "\n/// Running Neurotrauma V " .. NT.Version .. " ///\n"
+			local runstring = "\n/// [SWITCH TO NEUROTRAUMA CS!!!] Running Neurotrauma V " .. NT.Version .. " ///\n"
 
 			-- add dashes
 			local linelength = string.len(runstring) + 4
