@@ -2621,7 +2621,7 @@ NT.ItemStartsWithMethods.antisepticspray = function(item, usingCharacter, target
 	if containedItem == nil then return end
 	if containedItem.Prefab.Identifier.Value == "antiseptic" then
 		HF.AddAfflictionLimb(targetCharacter, "infectedwound", limbtype, -100, usingCharacter)
-		HF.AddAfflictionLimb(targetCharacter, "ointment", limbtype, 25, usingCharacter)
+		HF.AddAfflictionLimb(targetCharacter, "ointmented", limbtype, 25, usingCharacter)
 	elseif
 		containedItem.Prefab.Identifier.Value == "antibloodloss1"
 		and limbtype == LimbType.Torso
