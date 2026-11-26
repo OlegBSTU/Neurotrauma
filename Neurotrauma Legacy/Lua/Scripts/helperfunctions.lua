@@ -9,7 +9,7 @@ local function TraceError(errorMessage)
 	else
 		errorMessage = "Neurotrauma Error"
 	end
-	--second argument means traceback level, 2 means we exclude topmoost aka this function
+	--second argument means traceback level, 2 means we exclude topmost aka this function
 	Logging.PrintError(debug.traceback(errorMessage, 2))
 end
 
@@ -321,6 +321,9 @@ function HF.HasAffliction(character, identifier, minamount)
 end
 
 function HF.HasAfflictionLimb(character, identifier, limbtype, minamount)
+	if character == nil or character.CharacterHealth == nil or character.AnimController == nil then
+		return false
+	end
 	local limb = character.AnimController.GetLimb(limbtype)
 	if limb == nil then
 		return false
@@ -335,6 +338,9 @@ end
 
 -- this might be overkill, but a lot of people have reported dislocation fixing issues
 function HF.HasAfflictionExtremity(character, identifier, limbtype, minamount)
+	if character == nil or character.CharacterHealth == nil or character.AnimController == nil then
+		return false
+	end
 	local aff = nil
 
 	if limbtype == LimbType.LeftArm or limbtype == LimbType.LeftForearm or limbtype == LimbType.LeftHand then
@@ -529,6 +535,15 @@ function HF.GetResistance(character, identifier, limbtype)
 	return character.CharacterHealth.GetResistance(prefab, limbtype)
 end
 
+-- returns the item prefab, or nil (with an error in console) if it doesn't exist
+local function GetItemPrefabSafe(identifier)
+	local prefab = ItemPrefab.GetItemPrefab(identifier)
+	if prefab == nil then
+		TraceError("Item prefab not found: " .. tostring(identifier))
+	end
+	return prefab
+end
+
 -- /// misc ///
 
 function PrintChat(msg)
@@ -642,7 +657,10 @@ function HF.GiveItem(character, identifier)
 	-- the spawn queue before the remove queue, which could result in the
 	-- item container overflowing.
 	Timer.Wait(function()
-		local prefab = ItemPrefab.GetItemPrefab(identifier)
+		local prefab = GetItemPrefabSafe(identifier)
+		if prefab == nil then
+			return
+		end
 		Entity.Spawner.AddItemToSpawnQueue(prefab, character.WorldPosition, nil, nil, function(item)
 			character.Inventory.TryPutItem(item, nil, { InvSlotType.Any })
 		end)
@@ -663,7 +681,10 @@ function HF.GiveItemAtCondition(character, identifier, condition)
 
 	-- use server spawn method
 	Timer.Wait(function()
-		local prefab = ItemPrefab.GetItemPrefab(identifier)
+		local prefab = GetItemPrefabSafe(identifier)
+		if prefab == nil then
+			return
+		end
 		Entity.Spawner.AddItemToSpawnQueue(prefab, character.WorldPosition, nil, nil, function(item)
 			item.Condition = condition
 			character.Inventory.TryPutItem(item, nil, { InvSlotType.Any })
@@ -690,7 +711,10 @@ function HF.SpawnItemPlusFunction(identifier, func, params, inventory, targetslo
 
 	-- use server spawn method
 	Timer.Wait(function()
-		local prefab = ItemPrefab.GetItemPrefab(identifier)
+		local prefab = GetItemPrefabSafe(identifier)
+		if prefab == nil then
+			return
+		end
 		if tostring(inventory) == "Barotrauma.CharacterInventory" then
 			Entity.Spawner.AddItemToSpawnQueue(
 				prefab,
@@ -740,7 +764,6 @@ function HF.GiveItemPlusFunction(identifier, func, params, character)
 
 	if not Entity.Spawner then
 		Timer.Wait(function()
-			local prefab = ItemPrefab.GetItemPrefab(identifier)
 			HF.GiveItemPlusFunction(identifier, func, params, character)
 		end, 35)
 		return
@@ -752,7 +775,10 @@ function HF.GiveItemPlusFunction(identifier, func, params, character)
 
 	-- use server spawn method
 	Timer.Wait(function()
-		local prefab = ItemPrefab.GetItemPrefab(identifier)
+		local prefab = GetItemPrefabSafe(identifier)
+		if prefab == nil then
+			return
+		end
 		Entity.Spawner.AddItemToSpawnQueue(prefab, character.WorldPosition, nil, nil, function(newitem)
 			if character.Inventory ~= nil then
 				character.Inventory.TryPutItem(newitem, nil, { InvSlotType.Any })
@@ -778,11 +804,12 @@ function HF.SpawnItemAt(identifier, position)
 		return
 	end
 
-	local prefab = ItemPrefab.GetItemPrefab(identifier)
-
 	-- use server spawn method
 	Timer.Wait(function()
-		local prefab = ItemPrefab.GetItemPrefab(identifier)
+		local prefab = GetItemPrefabSafe(identifier)
+		if prefab == nil then
+			return
+		end
 		Entity.Spawner.AddItemToSpawnQueue(prefab, position, nil, nil, nil)
 	end, 35)
 end
@@ -1003,7 +1030,10 @@ function HF.PutItemInsideItem(container, identifier, index)
 	end
 	-- use server spawn method
 	Timer.Wait(function()
-		local prefab = ItemPrefab.GetItemPrefab(identifier)
+		local prefab = GetItemPrefabSafe(identifier)
+		if prefab == nil then
+			return
+		end
 		Entity.Spawner.AddItemToSpawnQueue(prefab, container.WorldPosition, nil, nil, function(item)
 			inv.TryPutItem(item, nil, { index }, true, true)
 		end)

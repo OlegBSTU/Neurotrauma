@@ -10,7 +10,9 @@ Hook.Add("think", "NT.update", function()
 	NT.UpdateCooldown = NT.UpdateCooldown - 1
 	if NT.UpdateCooldown <= 0 then
 		NT.UpdateCooldown = NT.UpdateInterval
-		NT.Update()
+		if NTConfig.Get("NT_Calculations", true) then
+			NT.Update()
+		end
 	end
 
 	NT.TickUpdate()
@@ -574,7 +576,7 @@ NT.Afflictions = {
 			if c.stats.stasis then
 				return
 			end
-			-- completely cancel out hypoxemia regeneration if penumothorax is full
+			-- completely cancel out hypoxemia regeneration if pneumothorax is full
 			c.stats.availableoxygen = math.min(c.stats.availableoxygen, 100 - c.afflictions.pneumothorax.strength / 2)
 
 			local hypoxemiagain = NTC.GetMultiplier(c.character, "hypoxemiagain")
@@ -869,7 +871,7 @@ NT.Afflictions = {
 				elseif case < 3 / casecount then
 					NTC.SetSymptomTrue(c.character, "sym_confusion", 5 + math.random() * 10)
 				elseif case < 4 / casecount then
-					NTC.SetSymptomTrue(c.character, "sym_fever", 5 + math.random() * 10)
+					NTC.SetSymptomTrue(c.character, "fever", 5 + math.random() * 10)
 				elseif case < 5 / casecount then
 					NTC.SetSymptomTrue(c.character, "triggersym_seizure", 1 + math.random() * 2)
 				elseif case < 6 / casecount then
@@ -1398,7 +1400,7 @@ NT.LimbAfflictions = {
 			end
 		end,
 	},
-	dirtybandage = {}, -- for bandage dirtifaction logic see above
+	dirtybandage = {}, -- for bandage dirtification logic see above
 	gypsumcast = {
 		update = function(c, limbaff, i, type)
 			-- gypsum slowdown and fracture healing

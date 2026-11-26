@@ -1001,7 +1001,7 @@
     <SkillRequirementHint identifier="medical" level="30"/>
   </Item>
   
-  <!-- Needle / prevents pneuomothorax from worsening -->
+  <!-- Needle / prevents pneumothorax from worsening -->
   <Item name="" identifier="needle" category="Medical" cargocontaineridentifier="mediccrate"
           Tags="smallitem,medical,syringe,surgerytool"
           description=""

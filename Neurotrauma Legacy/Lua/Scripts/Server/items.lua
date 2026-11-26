@@ -1,10 +1,7 @@
--- Items for which we call ItemMethod via LuaHook in its xml so they shouldnt be called again by applytreatment
-local manuallyCalledItems = {
-	needle = true,
-	streptokinase = true,
-	propofol = true,
-	adrenaline = true,
-}
+-- Items for which we call ItemMethod via an NT.runItemMethod LuaHook in their xml,
+-- so they shouldn't be called again by applyTreatment.
+-- Legacy XML has no such hooks, so this stays empty; otherwise those items would never work.
+local manuallyCalledItems = {}
 
 local function UseItemMethod(item, usingCharacter, targetCharacter, limb, manualCall)
 	if -- invalid use, dont do anything
@@ -1377,48 +1374,34 @@ NT.ItemMethods.drainage = function(item, usingCharacter, targetCharacter, limb)
 		return
 	end
 
-	if limbtype == LimbType.Torso and HF.HasAffliction(targetCharacter, "balloonedaorta", 1) then
-		HF.SetAffliction(targetCharacter, "balloonedaorta", 0, usingCharacter)
-		HF.SetAffliction(targetCharacter, "t_arterialcut", 0, usingCharacter)
+	-- needlec is kept out of DrainageAfflictions so that it alone doesn't allow a drainage
+	local canUse = function()
+		for _, affliction in ipairs(NT.DrainageAfflictions) do
+			if HF.HasAffliction(targetCharacter, affliction) then
+				return true
+			end
+		end
+		return false
+	end
+
+	if
+		limbtype == LimbType.Torso
+		and HF.HasAfflictionLimb(targetCharacter, "retractedskin", limbtype)
+		and canUse()
+	then
+		for _, affliction in ipairs(NT.DrainageAfflictions) do
+			HF.SetAffliction(targetCharacter, affliction, 0, usingCharacter)
+		end
+		HF.SetAffliction(targetCharacter, "needlec", 0, usingCharacter)
+
+		if HF.Chance(NTC.GetMultiplier(usingCharacter, "drainageconsumechance")) then
+			HF.RemoveItem(item)
+		end
 
 		if NTSP ~= nil and NTConfig.Get("NTSP_enableSurgerySkill", true) then
-			HF.GiveSkillScaled(usingCharacter, "surgery", 800)
+			HF.GiveSkillScaled(usingCharacter, "surgery", 400)
 		else
-			HF.GiveSkillScaled(usingCharacter, "medical", 400)
-		end
-		local canUse = function() -- This is why we keep needlec out, so we can check the afflictions.
-			for index, affliction in pairs(NT.DrainageAfflictions) do -- We cycle through all the afflictions.
-				if HF.HasAffliction(targetCharacter, affliction) then
-					return true
-				end
-			end
-			return false
-		end
-
-		-- don't work on stasis
-		if HF.HasAffliction(targetCharacter, "stasis", 0.1) then
-			return
-		end
-
-		if
-			limbtype == LimbType.Torso
-			and HF.HasAfflictionLimb(targetCharacter, "retractedskin", limbtype)
-			and canUse()
-		then
-			for index, affliction in pairs(NT.DrainageAfflictions) do -- We cycle through all the afflictions.
-				HF.SetAffliction(targetCharacter, affliction, 0, usingCharacter)
-			end
-			HF.SetAffliction(targetCharacter, "needlec", 0, usingCharacter) -- This is seperate, since it shouldnt allow a drainage.
-
-			if HF.Chance(NTC.GetMultiplier(usingCharacter, "drainageconsumechance")) then
-				HF.RemoveItem(item)
-			end
-
-			if NTSP ~= nil and NTConfig.Get("NTSP_enableSurgerySkill", true) then
-				HF.GiveSkillScaled(usingCharacter, "surgery", 400)
-			else
-				HF.GiveSkillScaled(usingCharacter, "medical", 200)
-			end
+			HF.GiveSkillScaled(usingCharacter, "medical", 200)
 		end
 	end
 end

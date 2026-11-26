@@ -24,28 +24,28 @@ NTC.CharacterData = {}
 
 -- use this function to induce symptoms temporarily
 -- duration is in humanupdates (~2 seconds), should at least be 2 to prevent symptom flickering
-function NTC.SetSymptomTrue(character, symptomidentifer, duration)
+function NTC.SetSymptomTrue(character, symptomidentifier, duration)
 	if duration == nil then
 		duration = 2
 	end
 
 	NTC.AddEmptyCharacterData(character)
 	local data = NTC.GetCharacterData(character)
-	data[symptomidentifer] = duration
+	data[symptomidentifier] = duration
 
 	NTC.CharacterData[character.ID] = data
 end
 
 -- use this function to suppress symptoms temporarily. this takes precedence over NTC.SetSymptomTrue.
 -- duration is in humanupdates (~2 seconds), should at least be 2 to prevent symptom flickering
-function NTC.SetSymptomFalse(character, symptomidentifer, duration)
+function NTC.SetSymptomFalse(character, symptomidentifier, duration)
 	if duration == nil then
 		duration = 2
 	end
 
 	NTC.AddEmptyCharacterData(character)
 	local data = NTC.GetCharacterData(character)
-	data["!" .. symptomidentifer] = duration
+	data["!" .. symptomidentifier] = duration
 
 	NTC.CharacterData[character.ID] = data
 end
@@ -207,13 +207,13 @@ function NTC.AddAfflictionAffectingVitality(identifier)
 end
 
 -- these functions are used by neurotrauma to check for symptom overrides
-function NTC.GetSymptom(character, symptomidentifer)
+function NTC.GetSymptom(character, symptomidentifier)
 	local chardata = NTC.GetCharacterData(character)
 	if chardata == nil then
 		return false
 	end
 
-	local durationleft = chardata[symptomidentifer]
+	local durationleft = chardata[symptomidentifier]
 
 	if durationleft == nil then
 		return false
@@ -221,13 +221,13 @@ function NTC.GetSymptom(character, symptomidentifer)
 
 	return true
 end
-function NTC.GetSymptomFalse(character, symptomidentifer)
+function NTC.GetSymptomFalse(character, symptomidentifier)
 	local chardata = NTC.GetCharacterData(character)
 	if chardata == nil then
 		return false
 	end
 
-	local durationleft = chardata["!" .. symptomidentifer]
+	local durationleft = chardata["!" .. symptomidentifier]
 
 	if durationleft == nil then
 		return false
